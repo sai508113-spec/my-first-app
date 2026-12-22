@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bhavishya LIMS</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f2f4f7;
+      color: #1d2939;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: #1d2939;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar .brand {
+      padding: 20px;
+      font-size: 20px;
+      font-weight: bold;
+      border-bottom: 1px solid #344054;
+    }
+    .sidebar nav { flex: 1; padding: 10px 0; }
+    .sidebar button.menu {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      color: #d0d5dd;
+      padding: 12px 20px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .sidebar button.menu:hover { background: #344054; color: #fff; }
+    .sidebar button.menu.active { background: #2e6fdb; color: #fff; }
+    .sidebar .logout {
+      padding: 16px 20px;
+      border-top: 1px solid #344054;
+    }
+    .sidebar .logout button {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #667085;
+      border-radius: 6px;
+      background: none;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    /* Main content */
+    main {
+      flex: 1;
+      padding: 28px 32px;
+      overflow: auto;
+    }
+    h1 { margin: 0 0 4px; font-size: 24px; }
+    .subtitle { margin: 0 0 24px; color: #667085; font-size: 14px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 20px;
+    }
+    .panel {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      padding: 20px;
+    }
+    .panel h2 { margin: 0 0 14px; font-size: 17px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eaecf0; }
+    th { color: #667085; font-weight: bold; font-size: 13px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 12px;
+      background: #eef4ff;
+      color: #2559b5;
+    }
+    .empty { color: #667085; font-size: 14px; }
+    .placeholder {
+      background: #fff;
+      border-radius: 8px;
+      padding: 40px;
+      text-align: center;
+      color: #667085;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">Bhavishya LIMS</div>
+    <nav>
+      <button class="menu active" data-view="dashboard">Dashboard</button>
+      <button class="menu" data-view="master">Master Data</button>
+      <button class="menu" data-view="sample">Sample Lifecycle Management</button>
+      <button class="menu" data-view="stability">Stability Management</button>
+    </nav>
+    <div class="logout">
+      <form action="/logout" method="post">
+        <button type="submit">Log out</button>
+      </form>
+    </div>
+  </aside>
+
+  <main>
+    <!-- Dashboard -->
+    <section id="view-dashboard">
+      <h1>Dashboard</h1>
+      <p class="subtitle">Welcome, <span id="whoami">user</span></p>
+      <div class="grid">
+        <div class="panel">
+          <h2>Tasks Assigned to You</h2>
+          <table>
+            <thead><tr><th>ID</th><th>Task</th><th>Due</th><th>Status</th></tr></thead>
+            <tbody id="tasks"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h2>Runs Assigned to You</h2>
+          <table>
+            <thead><tr><th>ID</th><th>Product</th><th>Type</th><th>Status</th></tr></thead>
+            <tbody id="runs"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Other menus: placeholders for now -->
+    <section id="view-master" hidden>
+      <div class="placeholder"><h1>Master Data</h1><p>Coming soon.</p></div>
+    </section>
+    <section id="view-sample" hidden>
+      <div class="placeholder"><h1>Sample Lifecycle Management</h1><p>Coming soon.</p></div>
+    </section>
+    <section id="view-stability" hidden>
+      <div class="placeholder"><h1>Stability Management</h1><p>Coming soon.</p></div>
+    </section>
+  </main>
+
+  <script>
+    // Menu switching
+    document.querySelectorAll("button.menu").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("button.menu").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const view = btn.dataset.view;
+        ["dashboard", "master", "sample", "stability"].forEach((v) => {
+          document.getElementById("view-" + v).hidden = v !== view;
+        });
+      });
+    });
+
+    // Helpers
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    function fillRows(tbodyId, rows, cells) {
+      const tbody = document.getElementById(tbodyId);
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty">Nothing assigned to you.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((row) =>
+        "<tr>" + cells(row).map((c) => "<td>" + c + "</td>").join("") + "</tr>"
+      ).join("");
+    }
+
+    // Load dashboard data
+    fetch("/api/dashboard")
+      .then((r) => {
+        if (r.status === 401) { window.location.href = "/login.html"; return null; }
+        return r.json();
+      })
+      .then((data) => {
+        if (!data) return;
+        document.getElementById("whoami").textContent = data.user;
+        fillRows("tasks", data.tasks, (t) => [
+          escapeHtml(t.id), escapeHtml(t.title), escapeHtml(t.due),
+          '<span class="badge">' + escapeHtml(t.status) + "</span>",
+        ]);
+        fillRows("runs", data.runs, (r) => [
+          escapeHtml(r.id), escapeHtml(r.product), escapeHtml(r.type),
+          '<span class="badge">' + escapeHtml(r.status) + "</span>",
+        ]);
+      })
+      .catch(() => {
+        document.getElementById("tasks").innerHTML = '<tr><td colspan="4" class="empty">Could not load tasks.</td></tr>';
+        document.getElementById("runs").innerHTML = '<tr><td colspan="4" class="empty">Could not load runs.</td></tr>';
+      });
+  </script>
+</body>
+</html>

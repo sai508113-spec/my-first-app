@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LIMS Login</title>
+  <title>Bhavishya LIMS - Login</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -24,9 +24,11 @@
       border-radius: 8px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
     }
-    h1 {
+    .brand {
       margin: 0 0 4px;
       font-size: 22px;
+      font-weight: bold;
+      color: #2e6fdb;
     }
     p.subtitle {
       margin: 0 0 24px;
@@ -77,13 +79,13 @@
 </head>
 <body>
   <main class="card">
-    <h1>LIMS Login</h1>
+    <h1 class="brand">Bhavishya LIMS</h1>
     <p class="subtitle">Sign in to continue</p>
 
-    <div id="error" class="error">Invalid username or password.</div>
+    <div id="error" class="error">Invalid user ID or password.</div>
 
     <form action="/login" method="post">
-      <label for="username">Username</label>
+      <label for="username">User ID</label>
       <input id="username" name="username" type="text" autocomplete="username" required autofocus>
 
       <label for="password">Password</label>
