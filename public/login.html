@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LIMS Login</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f2f4f7;
+      color: #1d2939;
+    }
+    .card {
+      width: 100%;
+      max-width: 360px;
+      background: #fff;
+      padding: 32px 28px;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+    }
+    p.subtitle {
+      margin: 0 0 24px;
+      color: #667085;
+      font-size: 14px;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      border: 1px solid #d0d5dd;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+    input:focus {
+      outline: none;
+      border-color: #2e6fdb;
+      box-shadow: 0 0 0 3px rgba(46, 111, 219, 0.15);
+    }
+    button {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 6px;
+      background: #2e6fdb;
+      color: #fff;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #2559b5; }
+    .error {
+      display: none;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: #fef3f2;
+      color: #b42318;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>LIMS Login</h1>
+    <p class="subtitle">Sign in to continue</p>
+
+    <div id="error" class="error">Invalid username or password.</div>
+
+    <form action="/login" method="post">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+      <button type="submit">Log in</button>
+    </form>
+  </main>
+
+  <script>
+    if (new URLSearchParams(window.location.search).get("error") === "1") {
+      document.getElementById("error").style.display = "block";
+    }
+  </script>
+</body>
+</html>
